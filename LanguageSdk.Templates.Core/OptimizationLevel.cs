@@ -1,5 +1,5 @@
-﻿using System.Text;
-using DistIL.Passes;
+using System.Text;
+using Cilica.Passes;
 
 namespace LanguageSdk.Templates.Core;
 
