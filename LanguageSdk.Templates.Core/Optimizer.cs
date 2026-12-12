@@ -1,6 +1,6 @@
-﻿using DistIL;
-using DistIL.AsmIO;
-using DistIL.Passes;
+using Cilica;
+using Cilica.AsmIO;
+using Cilica.Passes;
 
 namespace LanguageSdk.Templates.Core;
 
