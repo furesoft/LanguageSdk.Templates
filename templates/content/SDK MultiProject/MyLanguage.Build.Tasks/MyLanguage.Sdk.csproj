@@ -4,7 +4,7 @@
     <IsTool>true</IsTool>
     <AssemblyName>MyLanguage.Build.Tasks</AssemblyName>
     <RootNamespace>MyLanguage.Build.Tasks</RootNamespace>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <EnableDefaultBuildItems>true</EnableDefaultBuildItems>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <Description>No</Description>
@@ -39,11 +39,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DistIL.Core" Version="0.12.0" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Build.Framework" Version="17.12.6"/>
-    <PackageReference Include="Microsoft.Build.Tasks.Core" Version="17.12.6"/>
-    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.12.6"/>
-    <PackageReference Include="Silverfly" Version="1.0.80" />
+    <PackageReference Include="Cilica.Core" Version="0.20.8-preview" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Framework" Version="18.13.1"/>
+    <PackageReference Include="Microsoft.Build.Tasks.Core" Version="18.13.1"/>
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="18.13.1"/>
+    <PackageReference Include="Silverfly" Version="1.7.0" />
   </ItemGroup>
 
   <ItemGroup>

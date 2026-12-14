@@ -1,5 +1,5 @@
-﻿using DistIL;
-using DistIL.AsmIO;
+﻿using Cilica;
+using Cilica.AsmIO;
 using Silverfly.Text;
 using LanguageSdk.Templates.Core;
 
@@ -8,7 +8,7 @@ namespace MyLanguageC;
 public class Driver
 {
     public DriverSettings Settings { get; set; } = new();
-    public required Compilation Compilation { get; set; }
+    public required Cilica.Compilation Compilation { get; set; }
 
     public Optimizer Optimizer { get; set; }
 
@@ -19,9 +19,12 @@ public class Driver
 
         var module = moduleResolver.Create(settings.RootNamespace, Version.Parse(settings.Version));
 
-        var compilation = new Compilation(module, new ConsoleLogger(), new CompilationSettings());
+        var compilation = new Cilica.Compilation(module, new ConsoleLogger(), new CompilationSettings());
         var optimizer = new Optimizer();
-        optimizer.CreatePassManager(compilation);
+
+        // The optimizer knows its passes only after the defaults are defined.
+        optimizer.DefineDefaults();
+        optimizer.CreatePassManager(compilation, settings);
 
         return new Driver
         {
