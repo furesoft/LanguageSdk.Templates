@@ -16,11 +16,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Cilica.Core" Version="0.20.8-preview" />
-    <PackageReference Include="Microsoft.Build.Framework" Version="18.13.1"/>
-    <PackageReference Include="Microsoft.Build.Tasks.Core" Version="18.13.1"/>
-    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="18.13.1"/>
-    <PackageReference Include="CommandLineParser" Version="2.9.1" />
+    <PackageReference Include="Cilica.Core" />
+    <PackageReference Include="Microsoft.Build.Framework"/>
+    <PackageReference Include="Microsoft.Build.Tasks.Core"/>
+    <PackageReference Include="Microsoft.Build.Utilities.Core"/>
+    <PackageReference Include="CommandLineParser" />
   </ItemGroup>
 
 </Project>

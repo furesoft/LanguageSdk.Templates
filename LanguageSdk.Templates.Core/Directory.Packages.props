@@ -1,0 +1,17 @@
+<Project>
+
+    <!-- Central package management for the core library. The projects below `templates/content` keep their own
+         versions: they are template payload that is copied into a new repository, where this file does not exist. -->
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageVersion Include="Cilica.Core" Version="0.20.8-preview"/>
+        <PackageVersion Include="CommandLineParser" Version="2.9.1"/>
+        <PackageVersion Include="Microsoft.Build.Framework" Version="18.13.1"/>
+        <PackageVersion Include="Microsoft.Build.Tasks.Core" Version="18.13.1"/>
+        <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.13.1"/>
+    </ItemGroup>
+
+</Project>
