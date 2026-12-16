@@ -105,7 +105,14 @@ public class Optimizer
 
         var passes = pm.AddPasses();
 
-        foreach (var pass in _levels[settings.OptimizeLevel].Passes)
+        if (!_levels.TryGetValue(settings.OptimizeLevel, out var level))
+        {
+            throw new ArgumentException(
+                $"Invalid optimization level '{settings.OptimizeLevel}'. Valid levels: {string.Join(", ", _levels.Keys)}.",
+                nameof(settings));
+        }
+
+        foreach (var pass in level.Passes)
         {
             if (pass.IsEnabled)
             {
