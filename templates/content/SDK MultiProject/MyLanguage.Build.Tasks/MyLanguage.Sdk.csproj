@@ -30,9 +30,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Project Rule Definitions -->
-    <Content Include="**\*.xaml" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)"/>
-    <None Include=".\core\**" Pack="true" PackagePath="core\"/>
+    <!-- The folder is Core, and Sdk.targets imports ..\Core\..., so the package path keeps that casing. -->
+    <None Include=".\Core\**" Pack="true" PackagePath="Core\"/>
     <None Include=".\Tasks\**" Pack="true" PackagePath="Tasks\"/>
     <None Include=".\Sdk\**" Pack="true" PackagePath="Sdk\"/>
     <None Include="bin\$(Configuration)\*.dll" Pack="true" PackagePath="Tasks\bin\"/>
@@ -48,7 +47,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyLanguageC\MyLanguageC.csproj" />
-    <PackageReference Include="LanguageSdk.Templates.Core" Version="3.0" />
+    <PackageReference Include="LanguageSdk.Templates.Core" Version="3.1" />
   </ItemGroup>
 
 </Project>

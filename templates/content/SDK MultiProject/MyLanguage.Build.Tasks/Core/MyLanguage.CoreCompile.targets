@@ -4,9 +4,64 @@
 
     <Import Project="MyLanguage.CoreCompile.props"/>
 
-    <Target Name="CreateManifestResourceNames"/>
+    <!-- An analyzer package carries its assembly under analyzers/mylanguage/, where MyLanguageBuildTask picks
+         it up and ignores analyzers of other languages. The project only sets <IsAnalyzer>true</IsAnalyzer>. -->
+    <ItemGroup Condition="'$(IsAnalyzer)' == 'true'">
+        <None Include="$(TargetPath)" Pack="true" PackagePath="analyzers/mylanguage/"/>
+    </ItemGroup>
 
-    <Target Name="GetCoreCompileInputsOutputs">
+    <!--
+        Gives every EmbeddedResource a ManifestResourceName, the same way the C# SDK does:
+        RootNamespace.SubFolder.File, or the LogicalName when the project sets one.
+    -->
+    <PropertyGroup>
+        <CreateManifestResourceNamesDependsOn></CreateManifestResourceNamesDependsOn>
+    </PropertyGroup>
+
+    <Target Name="CreateManifestResourceNames"
+            Condition="'@(EmbeddedResource)' != ''"
+            DependsOnTargets="$(CreateManifestResourceNamesDependsOn)">
+        <ItemGroup>
+            <_Temporary Remove="@(_Temporary)" />
+        </ItemGroup>
+
+        <CreateCSharpManifestResourceName
+                ResourceFiles="@(EmbeddedResource)"
+                RootNamespace="$(RootNamespace)"
+                EnableCustomCulture="$(EnableCustomCulture)"
+                UseDependentUponConvention="$(EmbeddedResourceUseDependentUponConvention)"
+                Condition="'%(EmbeddedResource.ManifestResourceName)' == '' and ('%(EmbeddedResource.WithCulture)' == 'false' or '%(EmbeddedResource.Type)' == 'Resx')">
+            <Output TaskParameter="ResourceFilesWithManifestResourceNames" ItemName="_Temporary" />
+        </CreateCSharpManifestResourceName>
+
+        <CreateCSharpManifestResourceName
+                ResourceFiles="@(EmbeddedResource)"
+                RootNamespace="$(RootNamespace)"
+                PrependCultureAsDirectory="false"
+                UseDependentUponConvention="$(EmbeddedResourceUseDependentUponConvention)"
+                Condition="'%(EmbeddedResource.ManifestResourceName)' == '' and '%(EmbeddedResource.WithCulture)' == 'true' and '%(EmbeddedResource.Type)' == 'Non-Resx'">
+            <Output TaskParameter="ResourceFilesWithManifestResourceNames" ItemName="_Temporary" />
+        </CreateCSharpManifestResourceName>
+
+        <ItemGroup>
+            <EmbeddedResource Remove="@(EmbeddedResource)" Condition="'%(EmbeddedResource.ManifestResourceName)' == ''"/>
+            <EmbeddedResource Include="@(_Temporary)" />
+            <_Temporary Remove="@(_Temporary)" />
+        </ItemGroup>
+    </Target>
+
+    <!-- Writes the warning levels to a file in obj. Only a change rewrites it, so the file is newer than the output exactly
+         when a level changed, and CoreCompile treats that as a change of its input. -->
+    <Target Name="WriteMyLanguageDiagnosticSettings">
+        <PropertyGroup>
+            <_MyLanguageDiagnosticSettingsFile>$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName).diagnostics.txt</_MyLanguageDiagnosticSettingsFile>
+        </PropertyGroup>
+        <WriteLinesToFile File="$(_MyLanguageDiagnosticSettingsFile)"
+                          Lines="TreatWarningsAsErrors=$(TreatWarningsAsErrors);WarningsAsErrors=$(WarningsAsErrors);NoWarn=$(NoWarn)"
+                          Overwrite="true" WriteOnlyWhenDifferent="true"/>
+    </Target>
+
+    <Target Name="GetCoreCompileInputsOutputs" DependsOnTargets="WriteMyLanguageDiagnosticSettings">
         <ItemGroup>
             <!-- Inputs -->
             <CoreCompileInput Include="@(Compile)"/>
@@ -24,6 +79,8 @@
             <CoreCompileInput Include="@(AdditionalFiles)"/>
             <CoreCompileInput Include="@(EmbeddedFiles)"/>
             <CoreCompileInput Include="@(EditorConfigFiles)"/>
+            <!-- The warning levels change the output, so a change to them rebuilds even when no source changed. -->
+            <CoreCompileInput Include="$(_MyLanguageDiagnosticSettingsFile)"/>
             <!-- Outputs -->
             <CoreCompileOutput Include="@(DocFileItem)"/>
             <CoreCompileOutput Include="@(IntermediateAssembly)"/>
@@ -34,25 +91,55 @@
         </ItemGroup>
     </Target>
 
+    <!-- The documentation file is written next to the assembly in obj and copied with the output on every build. -->
+    <Target Name="CopyMyLanguageDocumentationFile" AfterTargets="CopyFilesToOutputDirectory"
+            Condition="'$(GenerateDocumentationFile)' == 'true'">
+        <PropertyGroup>
+            <_MyLanguageDocumentationFile>$([System.IO.Path]::ChangeExtension('$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName)', '.xml'))</_MyLanguageDocumentationFile>
+        </PropertyGroup>
+        <Copy SourceFiles="$(_MyLanguageDocumentationFile)" DestinationFolder="$(OutDir)"
+              Condition="Exists('$(_MyLanguageDocumentationFile)')" OverwriteReadOnlyFiles="true"/>
+    </Target>
+
+    <!-- The reference assembly is written next to the full assembly in obj and copied to the output folder with it. -->
+    <Target Name="CopyMyLanguageReferenceAssembly" AfterTargets="CopyFilesToOutputDirectory"
+            Condition="'$(ProduceReferenceAssembly)' == 'true'">
+        <PropertyGroup>
+            <_MyLanguageReferenceFile>$([System.IO.Path]::ChangeExtension('$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName)', '.ref.dll'))</_MyLanguageReferenceFile>
+        </PropertyGroup>
+        <Copy SourceFiles="$(_MyLanguageReferenceFile)" DestinationFolder="$(OutDir)"
+              Condition="Exists('$(_MyLanguageReferenceFile)')" OverwriteReadOnlyFiles="true"/>
+    </Target>
+
     <Target Name="CoreCompile" Inputs="@(CoreCompileInput)" Outputs="@(CoreCompileOutput)" DependsOnTargets="GetCoreCompileInputsOutputs;$(CoreCompileDependsOn)">
-        <MyLanguageBuildTask 
-            Condition="'%(_CoreCompileResourceInputs.WithCulture)' != 'true'" 
-            SourceFiles="@(Compile)" OutputPath="@(IntermediateAssembly)" 
-            ReferencePaths="@(ReferencePathWithRefAssemblies)" 
-            Configuration="$(Configuration)" 
-            RootNamespace="$(RootNamespace)" DebugSymbols="$(DebugSymbols)" 
-            Version="$(Version)"
-            OptimizeLevel="$(OptimizeLevel)"
-            EmbeddedResources="@(EmbeddedResource)"
+        <MyLanguageBuildTask
+                SourceFiles="@(Compile)" OutputPath="@(IntermediateAssembly)"
+                ReferencePaths="@(ReferencePathWithRefAssemblies)"
+                Configuration="$(Configuration)"
+                RootNamespace="$(RootNamespace)" DebugSymbols="$(DebugSymbols)"
+                Version="$(Version)"
+                OptimizeLevel="$(OptimizeLevel)"
+                OutputType="$(OutputType)"
+                TargetFramework="$(TargetFramework)"
+                LangVersion="$(MyLanguageLangVersion)"
+                Documentation="$(GenerateDocumentationFile)"
+                EmitReference="$(ProduceReferenceAssembly)"
+                TreatWarningsAsErrors="$(TreatWarningsAsErrors)"
+                WarningsAsErrors="$(WarningsAsErrors)"
+                NoWarn="$(NoWarn)"
+                EmbeddedResources="@(_CoreCompileResourceInputs)"
+                Analyzers="@(MyLanguageAnalyzer)"
+                ResolvedAnalyzers="@(ResolvedAnalyzers)"
         />
 
         <ItemGroup>
-            <OutputFiles Include="$(OutputPath)\**\*.dll"/>
+            <!-- Only the assembly this compilation produced, not every DLL in the output folder. -->
+            <OutputFiles Include="@(IntermediateAssembly)"/>
         </ItemGroup>
 
-        <Copy SourceFiles="@(OutputFiles)" DestinationFolder="$(IntermediateOutputPath)\refint\%(RecursiveDir)" OverwriteReadOnlyFiles="true" />
+        <Copy SourceFiles="@(OutputFiles)" DestinationFolder="$(IntermediateOutputPath)\refint\%(RecursiveDir)" OverwriteReadOnlyFiles="true"/>
 
-        <Copy SourceFiles="@(OutputFiles)" DestinationFolder="$(IntermediateOutputPath)\$(RuntimeIdentifier)\refint\%(RecursiveDir)" OverwriteReadOnlyFiles="true" />
+        <Copy SourceFiles="@(OutputFiles)" DestinationFolder="$(IntermediateOutputPath)\$(RuntimeIdentifier)\refint\%(RecursiveDir)" OverwriteReadOnlyFiles="true"/>
 
         <ItemGroup>
             <_CoreCompileResourceInputs Remove="@(_CoreCompileResourceInputs)"/>

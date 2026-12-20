@@ -4,12 +4,17 @@
         <RootNamespace Condition="'$(RootNamespace)' == ''">$(MSBuildProjectName)</RootNamespace>
     </PropertyGroup>
 
-    <PropertyGroup Condition="$(Configuration) == 'Release'">
-        <OptimizeLevel>O2</OptimizeLevel>
+    <!-- Defaults only: a value set by the project or the command line takes precedence. -->
+    <PropertyGroup>
+        <OptimizeLevel Condition="'$(OptimizeLevel)' == '' AND '$(Configuration)' == 'Release'">O2</OptimizeLevel>
+        <OptimizeLevel Condition="'$(OptimizeLevel)' == ''">O0</OptimizeLevel>
+        <DebugSymbols Condition="'$(DebugSymbols)' == ''">$(Configuration.StartsWith('Debug'))</DebugSymbols>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-        <DebugSymbols>true</DebugSymbols>
+    <PropertyGroup>
+        <MyLanguageLangVersion Condition="'$(MyLanguageLangVersion)' == ''">latest</MyLanguageLangVersion>
+        <IsAnalyzer Condition="'$(IsAnalyzer)' == ''">false</IsAnalyzer>
+        <GenerateDocumentationFile Condition="'$(GenerateDocumentationFile)' == ''">false</GenerateDocumentationFile>
     </PropertyGroup>
 
 </Project>

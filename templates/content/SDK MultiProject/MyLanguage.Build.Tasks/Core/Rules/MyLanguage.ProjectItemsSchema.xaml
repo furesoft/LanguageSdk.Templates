@@ -4,6 +4,7 @@
     </ContentType>
 
     <ItemType Name="Compile" DisplayName="MyLanguage compiler" />
+    <ItemType Name="MyLanguageAnalyzer" DisplayName="MyLanguage analyzer" />
     <ItemType Name="AdditionalFiles" DisplayName="MyLanguage analyzer additional file" />
     <ItemType Name="EditorConfigFiles" DisplayName=".editorconfig file" />
 
